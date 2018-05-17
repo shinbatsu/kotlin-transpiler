@@ -59,3 +59,37 @@ satisfy p = item >>= \c -> if p c then return c else empty
 
 disatisfy :: (Char -> Bool) -> Parser Char
 disatisfy p = satisfy $ not . p
+
+
+chainl1 :: Parser a -> Parser (a -> a -> a) -> Parser a
+chainl1 p op = do
+  a <- p
+  restOf p op a
+--
+
+restOf :: Parser a -> Parser (b -> a -> b) -> b -> Parser b
+restOf p op a = return a <~> do
+  f <- op
+  b <- p
+  restOf p op $ f a b
+--
+
+chainl2 :: Parser a -> Parser (a -> a -> a) -> Parser a
+chainl2 p op = do
+  a <- p
+  f <- op
+  b <- p
+  restOf p op $ f a b
+--
+
+chainr1 :: Parser a -> Parser (a -> a -> a) -> Parser a
+chainr1 p op = scan
+  where
+    scan = do
+      a <- p
+      rest a
+    rest a = return a <~> do
+      f <- op
+      b <- scan
+      rest $ f a b
+--
