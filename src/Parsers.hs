@@ -53,3 +53,9 @@ item = Parser $ \case
   [     ] -> [      ]
   (h : t) -> [(h, t)]
 --
+
+satisfy :: (Char -> Bool) -> Parser Char
+satisfy p = item >>= \c -> if p c then return c else empty
+
+disatisfy :: (Char -> Bool) -> Parser Char
+disatisfy p = satisfy $ not . p
