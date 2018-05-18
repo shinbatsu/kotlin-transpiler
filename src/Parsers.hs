@@ -12,6 +12,42 @@ import Control.Applicative
 
 newtype Parser a = Parser { parse :: String -> [(a, String)]  }
 
+(\|/) = flip seperateP
+(=>>) = convertReservedP
+(->>) = convertReservedLP
+(<||) = parseCode
+(~>)  = chainl1
+(~~>) = chainl2
+(<=>) = chainlConnect
+(</>) = chainlWithBrackets
+
+(<++>) :: Parser String -> Parser String -> Parser String
+a <++> b = do
+  x <- a
+  y <- b
+  return $ x ++ y
+--
+
+(<!--) :: Parser a -> String -> [(a, String)]
+(<!--) = parse
+
+(<|||) :: Parser String -> String -> IO ()
+(<|||) a = putStrLn . fromRight "Parsing Error" . parseCode a
+
+digitP :: Parser Char
+digitP = satisfy isDigit
+
+infixl 2 \|/
+
+infixl 8 ~~>
+
+infixl 8 </>
+infixl 8 <=>
+infixl 8 ~>
+
+infixl 9 ->>
+
+
 parseCode :: Parser a -> String -> Either String a
 parseCode m (parse m -> [(res, [])]) = Right res
 parseCode _ _                        = Left "Something went wrong?"
