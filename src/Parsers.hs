@@ -129,3 +129,22 @@ chainr1 p op = scan
       b <- scan
       rest $ f a b
 --
+
+
+option1 :: Parser a -> Parser (a -> a -> a) -> Parser a
+option1 p op = do
+  a <- p
+  return a <~> do
+      f <- op
+      b <- p
+      return $ f a b
+--
+
+option0 :: b -> Parser b -> Parser b
+option0 d p = p <|> return d
+
+chainl :: Parser a -> Parser (a -> a -> a) -> a -> Parser a
+chainl p op = (chainl1 p op <|>) . return
+
+chainr :: Parser a -> Parser (a -> a -> a) -> a -> Parser a
+chainr p op = (chainr1 p op <|>) . return
