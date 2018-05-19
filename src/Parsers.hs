@@ -148,3 +148,16 @@ chainl p op = (chainl1 p op <|>) . return
 
 chainr :: Parser a -> Parser (a -> a -> a) -> a -> Parser a
 chainr p op = (chainr1 p op <|>) . return
+
+
+bracketsHelper :: String -> [String] -> String
+bracketsHelper c e
+  | e  /=  [] = '(' : c ++ join e ++ ")"
+  | otherwise = c ++ join e
+--
+
+bracketsHelper_ :: String -> String -> String
+bracketsHelper_ c e
+  | e  /=  [] = '(' : c ++ e ++ ")"
+  | otherwise = c ++ e
+--
