@@ -161,3 +161,27 @@ bracketsHelper_ c e
   | e  /=  [] = '(' : c ++ e ++ ")"
   | otherwise = c ++ e
 --
+
+
+chainlConnect :: Parser String -> Parser String -> Parser String
+chainlConnect ep op = do
+  e <- ep
+  m <- many $ do
+    o <- op
+    e <- ep
+    return $ o ++ e
+  return $ e ++ join m
+--
+
+chainlWithBrackets :: Parser String -> Parser String -> Parser String
+chainlWithBrackets ep op = do
+  e <- ep
+  m <- many $ op <++> ep
+  return $ bracketsHelper e m
+--
+
+convertStringP :: String -> a -> Parser a
+convertStringP = convertParserP . stringP
+
+convertParserP :: Parser a -> b -> Parser b
+convertParserP s = (s >>) . return
