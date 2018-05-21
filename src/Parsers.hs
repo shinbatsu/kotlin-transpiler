@@ -212,3 +212,25 @@ oneCharPS = do
   c <- oneCharP
   return [c]
 --
+
+
+exceptCharP :: Char -> Parser Char
+exceptCharP = disatisfy . (==)
+
+reservedP :: String -> Parser String
+reservedP = tokenP . stringP
+
+reservedLP :: String -> Parser String
+reservedLP = tokenLP . stringP
+
+reservedWordsLP :: [String] -> Parser String
+reservedWordsLP = foldr1 (<|>) . (reservedLP <$>)
+
+reservedWordsP :: [String] -> Parser String
+reservedWordsP = foldr1 (<|>) . (reservedP <$>)
+
+convertReservedP :: String -> String -> Parser String
+convertReservedP a = tokenP . convertStringP a
+
+convertReservedLP :: String -> String -> Parser String
+convertReservedLP a = tokenLP . convertStringP a
