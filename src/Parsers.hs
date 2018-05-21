@@ -185,3 +185,30 @@ convertStringP = convertParserP . stringP
 
 convertParserP :: Parser a -> b -> Parser b
 convertParserP s = (s >>) . return
+
+
+bracketsP :: Parser b -> Parser b
+bracketsP m = do
+  reservedLP "("
+  n <- m
+  reservedLP ")"
+  return n
+--
+
+oneOf :: String -> Parser Char
+oneOf = satisfy . flip elem
+
+noneOf :: String -> Parser Char
+noneOf = disatisfy . flip elem
+
+charP :: Char -> Parser Char
+charP = satisfy . (==)
+
+oneCharP :: Parser Char
+oneCharP = satisfy $ const True
+
+oneCharPS :: Parser String
+oneCharPS = do
+  c <- oneCharP
+  return [c]
+--
