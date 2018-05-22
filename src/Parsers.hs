@@ -234,3 +234,28 @@ convertReservedP a = tokenP . convertStringP a
 
 convertReservedLP :: String -> String -> Parser String
 convertReservedLP a = tokenLP . convertStringP a
+
+
+spacesP :: Parser String
+spacesP = do
+  some $ oneOf " \r\t"
+  return []
+--
+
+spaces0P :: Parser String
+spaces0P = do
+  a <- many $ oneOf " \t\r"
+  return [] --- $ if null a then [] else [ head a ]
+--
+
+newLinesP :: Parser String
+newLinesP = do
+  some $ oneOf " \t\r\n"
+  return []
+--
+
+newLines0P :: Parser String
+newLines0P = do
+  a <- many $ oneOf " \t\r\n"
+  return [] --- $ if null a then [] else [ head a ]
+--
