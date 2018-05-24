@@ -86,3 +86,41 @@ regularEscapeSequenceP = do
   c <- noneOf "\n"
   return [ '\\', c ]
 --
+
+
+semiP :: Parser Char
+semiP = do
+  charP ';' <|> charP '\n'
+  spaces0P
+  return ';'
+--
+
+semiSP :: Parser String
+semiSP = do
+  charP ';' <|> charP '\n'
+  spaces0P
+  return ";"
+--
+
+javaIdentifierP :: Parser String
+javaIdentifierP = iOrElse <~> do
+  c <- oneOf $ "_$" ++ [ e | e <- alpha, e /= 'i' ]
+  r <- many $ oneOf $ "_$" ++ alpha ++ digit
+  return $ c : r
+  where iOrElse = do
+          charP 'i'
+          s <- noneOf "sn"
+          r <- many $ oneOf $ "_$" ++ alpha ++ digit
+          return $ 'i' : s : r
+--
+
+simpleNameP :: Parser String
+simpleNameP = javaIdentifierP <|> do
+  charP '`'
+  i <- javaIdentifierP
+  charP '`'
+  return i
+--
+
+simpleTokensP :: Parser [String]
+simpleTokensP = reservedLP "." \|/ tokenLP simpleNameP
