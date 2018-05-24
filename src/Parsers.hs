@@ -259,3 +259,44 @@ newLines0P = do
   a <- many $ oneOf " \t\r\n"
   return [] --- $ if null a then [] else [ head a ]
 --
+
+
+stringP :: String -> Parser String
+stringP [      ] = return []
+stringP (c : cs) = do
+  charP c
+  stringP cs
+  return $ c : cs
+--
+
+tokenP :: Parser String -> Parser String
+tokenP p = do
+  s <- spaces0P
+  a <- p
+  return $ s ++ a
+--
+
+tokenLP :: Parser String -> Parser String
+tokenLP = (newLines0P <++>)
+
+seperateP :: Parser String -> Parser String -> Parser [String]
+seperateP ns ss = do
+  n <- ns
+  return [n] <~> do
+    s <- ss
+    r <- seperateP ns ss
+    return $ n : s : r
+--
+
+-- | fuck ghc 8.0.1
+fromRight :: b -> Either a b -> b
+fromRight r (Left  _) = r
+fromRight _ (Right r) = r
+
+optionalPrefix :: String -> String
+optionalPrefix [] = []
+optionalPrefix ls = ls ++ " "
+
+optionalSuffix :: String -> String
+optionalSuffix [] = []
+optionalSuffix ls = ' ' : ls
