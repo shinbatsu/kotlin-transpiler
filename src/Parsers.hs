@@ -12,46 +12,9 @@ import Control.Applicative
 
 newtype Parser a = Parser { parse :: String -> [(a, String)]  }
 
-(\|/) = flip seperateP
-(=>>) = convertReservedP
-(->>) = convertReservedLP
-(<||) = parseCode
-(~>)  = chainl1
-(~~>) = chainl2
-(<=>) = chainlConnect
-(</>) = chainlWithBrackets
-
-(<++>) :: Parser String -> Parser String -> Parser String
-a <++> b = do
-  x <- a
-  y <- b
-  return $ x ++ y
---
-
-(<!--) :: Parser a -> String -> [(a, String)]
-(<!--) = parse
-
-(<|||) :: Parser String -> String -> IO ()
-(<|||) a = putStrLn . fromRight "Parsing Error" . parseCode a
-
-digitP :: Parser Char
-digitP = satisfy isDigit
-
-infixl 2 \|/
-
-infixl 8 ~~>
-
-infixl 8 </>
-infixl 8 <=>
-infixl 8 ~>
-
-infixl 9 ->>
-
-
 parseCode :: Parser a -> String -> Either String a
 parseCode m (parse m -> [(res, [])]) = Right res
 parseCode _ _                        = Left "Something went wrong?"
-
 
 instance Functor Parser where
   fmap f (Parser ps) = Parser $ \p -> [ (f a, b) | (a, b) <- ps p ]
@@ -62,7 +25,6 @@ instance Applicative Parser where
   (Parser p1) <*> (Parser p2) = Parser $ \p ->
     [ (f a, s2) | (f, s1) <- p1 p, (a, s2) <- p2 s1 ]
 --
-
 
 instance Monad Parser where
   return a = Parser $ \s -> [(a, s)]
@@ -95,7 +57,6 @@ satisfy p = item >>= \c -> if p c then return c else empty
 
 disatisfy :: (Char -> Bool) -> Parser Char
 disatisfy p = satisfy $ not . p
-
 
 chainl1 :: Parser a -> Parser (a -> a -> a) -> Parser a
 chainl1 p op = do
@@ -130,7 +91,6 @@ chainr1 p op = scan
       rest $ f a b
 --
 
-
 option1 :: Parser a -> Parser (a -> a -> a) -> Parser a
 option1 p op = do
   a <- p
@@ -149,7 +109,6 @@ chainl p op = (chainl1 p op <|>) . return
 chainr :: Parser a -> Parser (a -> a -> a) -> a -> Parser a
 chainr p op = (chainr1 p op <|>) . return
 
-
 bracketsHelper :: String -> [String] -> String
 bracketsHelper c e
   | e  /=  [] = '(' : c ++ join e ++ ")"
@@ -161,7 +120,6 @@ bracketsHelper_ c e
   | e  /=  [] = '(' : c ++ e ++ ")"
   | otherwise = c ++ e
 --
-
 
 chainlConnect :: Parser String -> Parser String -> Parser String
 chainlConnect ep op = do
@@ -185,7 +143,6 @@ convertStringP = convertParserP . stringP
 
 convertParserP :: Parser a -> b -> Parser b
 convertParserP s = (s >>) . return
-
 
 bracketsP :: Parser b -> Parser b
 bracketsP m = do
@@ -213,7 +170,6 @@ oneCharPS = do
   return [c]
 --
 
-
 exceptCharP :: Char -> Parser Char
 exceptCharP = disatisfy . (==)
 
@@ -234,7 +190,6 @@ convertReservedP a = tokenP . convertStringP a
 
 convertReservedLP :: String -> String -> Parser String
 convertReservedLP a = tokenLP . convertStringP a
-
 
 spacesP :: Parser String
 spacesP = do
@@ -259,7 +214,6 @@ newLines0P = do
   a <- many $ oneOf " \t\r\n"
   return [] --- $ if null a then [] else [ head a ]
 --
-
 
 stringP :: String -> Parser String
 stringP [      ] = return []
@@ -300,3 +254,39 @@ optionalPrefix ls = ls ++ " "
 optionalSuffix :: String -> String
 optionalSuffix [] = []
 optionalSuffix ls = ' ' : ls
+
+-- | useful aliases
+(\|/) = flip seperateP
+(=>>) = convertReservedP
+(->>) = convertReservedLP
+(<||) = parseCode
+(~>)  = chainl1
+(~~>) = chainl2
+(<=>) = chainlConnect
+(</>) = chainlWithBrackets
+
+(<++>) :: Parser String -> Parser String -> Parser String
+a <++> b = do
+  x <- a
+  y <- b
+  return $ x ++ y
+--
+
+(<!--) :: Parser a -> String -> [(a, String)]
+(<!--) = parse
+
+(<|||) :: Parser String -> String -> IO ()
+(<|||) a = putStrLn . fromRight "Parse Error" . parseCode a
+
+digitP :: Parser Char
+digitP = satisfy isDigit
+
+infixl 2 \|/
+infixl 8 </>
+infixl 8 <=>
+infixl 8 ~>
+infixl 8 ~~>
+infixl 9 ->>
+
+-- | because <|> has 3
+-- infixl 4 <++>
