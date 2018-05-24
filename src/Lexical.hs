@@ -124,3 +124,22 @@ simpleNameP = javaIdentifierP <|> do
 
 simpleTokensP :: Parser [String]
 simpleTokensP = reservedLP "." \|/ tokenLP simpleNameP
+
+
+-- | converts them into warnings
+labelNameP :: Parser String
+labelNameP = do
+  charP '@'
+  ji <- javaIdentifierP
+  return $ "/* WARNING: label usage "
+    ++ ji ++ " is not supported */"
+--
+
+-- | converts them into warnings, too
+labelNameSP :: Parser String
+labelNameSP = do
+  ji <- javaIdentifierP
+  charP '@'
+  return $ "/* WARNING: label definition "
+    ++ ji ++ " is not supported */"
+--
