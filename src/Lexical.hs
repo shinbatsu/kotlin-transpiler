@@ -45,3 +45,44 @@ characterLiteralP = do
   charP '\''
   return ['\'', c, '\'']
 --
+
+
+noEscapeStringP :: Parser String
+noEscapeStringP = do
+  stringP q
+  r <- pa
+  return $ q ++ r
+  where q = "\"\"\""
+        pa = stringP q <|> do
+          c <- exceptCharP '\"'
+          r <- pa
+          return $ c : r
+--
+
+regularStringPartP :: Parser String
+regularStringPartP = some $ noneOf "\\\r\n\"$"
+
+shortTemplateEmtryStartP :: Parser String
+shortTemplateEmtryStartP = stringP "$"
+
+escapeSequenceP :: Parser String
+escapeSequenceP = regularEscapeSequenceP
+  <|>unicodeEscapeSequeceP
+--
+
+unicodeEscapeSequeceP :: Parser String
+unicodeEscapeSequeceP = do
+  stringP "\\u"
+  a <- hexDigitP
+  b <- hexDigitP
+  c <- hexDigitP
+  d <- hexDigitP
+  return $ "\\u{" ++ [a, b, c, d] ++ "}"
+--
+
+regularEscapeSequenceP :: Parser String
+regularEscapeSequenceP = do
+  charP '\\'
+  c <- noneOf "\n"
+  return [ '\\', c ]
+--
