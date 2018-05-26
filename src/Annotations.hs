@@ -43,3 +43,26 @@ annotationListP = do
   reservedLP "]"
   return $ '@' : s ++ join u
 --
+
+annotationUseSiteTargetP :: Parser String
+annotationUseSiteTargetP = reservedWordsLP words
+  where
+    words = [ "field"
+            , "file"
+            , "property"
+            , "get"
+            , "set"
+            , "reciever"
+            , "param"
+            , "setparam"
+            , "delegate"
+            ]
+--
+
+unescapedAnnotationP :: Parser String
+unescapedAnnotationP = do
+  ns <- reservedLP "." \|/ tokenLP simpleNameP
+  ta <- option0 [] typeArgumentsP
+  va <- option0 [] valueArgumentsP
+  return $ join ns ++ ta ++ va
+--
