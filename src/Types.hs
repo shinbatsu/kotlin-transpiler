@@ -59,3 +59,27 @@ typeParameterP = do
     return $ "extends " ++ t
   return $ m ++ n ++ e
 --
+
+typeAliasP :: Parser String
+typeAliasP = do
+  m <- modifiersP
+  reservedLP "typealias"
+  newLines0P
+  n <- simpleNameP
+  p <- option0 [] typeParametersP
+  reservedLP "="
+  t <- typeP
+  return $ m ++ " class "
+    ++ n ++ p ++ " extends " ++ t
+--
+
+userTypeP :: Parser String
+userTypeP = do
+  ls <- reservedLP "." \|/ simpleUserTypeP
+  return $ join ls
+--
+
+optionalProjectionP :: Parser String
+optionalProjectionP = varianceAnnotationP
+--
+
