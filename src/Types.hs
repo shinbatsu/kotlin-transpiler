@@ -106,3 +106,26 @@ functionTypeP = do
     ++ join (typeNamesMapping <$> b)
     ++ ") -> " ++ c ++ " */"
 --
+simpleUserTypeP :: Parser String
+simpleUserTypeP = tokenLP $ do
+  n <- simpleNameP
+  p <- reservedP [] <~> do
+    reservedLP "<"
+    ls <- reservedLP "," \|/ reservedLP "*" <|> do
+      o <- option0 [] optionalProjectionP
+      typeP
+    reservedLP ">"
+    return $ '<' : join ls ++ ">"
+  return $ typeNamesMapping n ++ p
+--
+
+functionTypeP :: Parser String
+functionTypeP = do
+  b <- bracketsP $ option0 [] $
+    reservedLP "," \|/ tokenLP typeP -- simpleNameP
+  reservedLP "->"
+  c <- typeP
+  return $ "Function" ++ "/* (" 
+    ++ join (typeNamesMapping <$> b)
+    ++ ") -> " ++ c ++ " */"
+--
